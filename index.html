@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Test</title>
-<meta name="claude:search" content="A small playful puzzle web page on a light sky blue background in a bubbly cartoon font. A greeting with a signature sits in the middle and five numbered white buttons are scattered around; pressing them all unlocks Level 1. In Level 1, twenty-one small numbered buttons are scattered and must be dragged in number order into a pyramid of outlined slots on a wooden platform.">
+<meta name="claude:search" content="A small playful puzzle web page on a light sky blue background in a bubbly cartoon font. A greeting with a signature sits in the middle and five numbered white buttons are scattered around; pressing them all unlocks Level 1. In Level 1, twenty-one small numbered buttons must be dragged in number order into a pyramid on a wooden table, and clicking the table afterwards cracks it until it breaks and everything falls, unlocking Level 2.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chewy&display=swap">
@@ -16,13 +16,27 @@ body{position:relative;display:flex;flex-direction:column;align-items:center;jus
 button{font-family:"Chewy",system-ui,sans-serif;cursor:pointer}
 .num{position:absolute;width:80px;height:64px;border:0;background:#fff;color:#2a6f97;font-size:24px;transition:background .2s}
 .num.on{background:#d6eefc}
-#lvl{margin-top:0.6em;padding:10px 28px;border:1px solid #000;background:#fff;color:#2a6f97;font-size:22px}
+.lvls{display:flex;gap:12px;justify-content:center;margin-top:0.6em}
+.lvl{padding:10px 28px;border:1px solid #000;background:#fff;color:#2a6f97;font-size:22px}
 button:focus-visible{outline:3px solid #2a6f97;outline-offset:2px}
 #top{position:absolute;top:16px;left:16px;right:16px;font-size:clamp(18px,2.4vw,26px);line-height:1.2}
 #top small{display:block;font-size:0.75em;margin-top:6px}
-#win{position:absolute;top:24%;left:16px;right:16px;font-size:clamp(28px,4vw,48px)}
-#wood{position:absolute;left:50%;top:70%;transform:translateX(-50%);width:324px;height:10vh;background:#e9d896;border:1px solid #000;box-sizing:border-box}
-#stack{position:absolute;left:50%;bottom:30%;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:6px}
+#win{position:absolute;top:22%;left:16px;right:16px;font-size:clamp(28px,4vw,48px)}
+#win small{display:block;font-size:0.45em;margin-top:12px}
+#lost{position:absolute;top:40%;left:16px;right:16px;font-size:clamp(28px,4vw,48px)}
+#wood{position:absolute;left:50%;top:70%;transform:translateX(-50%);width:324px;height:10vh}
+#wood.live{cursor:pointer}
+#wood.shake{animation:shake .25s}
+@keyframes shake{25%{transform:translateX(calc(-50% - 4px))}75%{transform:translateX(calc(-50% + 4px))}}
+.half{position:absolute;top:0;width:50%;height:100%;background:#e9d896;border:1px solid #000;box-sizing:border-box;transition:transform 1.4s cubic-bezier(.5,0,1,1)}
+.half.l{left:0;border-right:0;transform-origin:0 100%}
+.half.r{right:0;border-left:0;transform-origin:100% 100%}
+.half.l.fall{transform:translate(-40px,110vh) rotate(-35deg)}
+.half.r.fall{transform:translate(40px,110vh) rotate(35deg)}
+#cracks{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
+#cracks path{fill:none;stroke:#3b2a12;stroke-width:1.6;stroke-linejoin:round;vector-effect:non-scaling-stroke}
+#stack{position:absolute;left:50%;bottom:30%;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:6px;transition:transform 1.5s cubic-bezier(.5,0,1,1)}
+#stack.fall{transform:translate(-50%,120vh) rotate(25deg)}
 .row{display:flex;gap:6px}
 .slot{width:40px;height:32px;border:3px solid #000;box-sizing:border-box}
 .slot.full{border:0}
@@ -30,14 +44,17 @@ button:focus-visible{outline:3px solid #2a6f97;outline-offset:2px}
 .mini.bad{background:#e8584a;color:#fff}
 .mini.drag{cursor:grabbing;z-index:5}
 .slot .mini{position:static;display:block;cursor:default;width:100%;height:100%}
-@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 </head>
 <body>
 <div id="intro">
   <div id="msg">Hi, Maezy</div>
   <div class="sig">-Ash</div>
-  <button id="lvl" hidden>Level 1</button>
+  <div class="lvls">
+    <button class="lvl" id="lvl1" hidden>Level 1</button>
+    <button class="lvl" id="lvl2" hidden>Level 2</button>
+  </div>
 </div>
 <button class="num" style="left:10%;top:16%">1</button>
 <button class="num" style="left:80%;top:28%">2</button>
@@ -47,42 +64,64 @@ button:focus-visible{outline:3px solid #2a6f97;outline-offset:2px}
 
 <div id="level" hidden>
   <div id="top">Now my buttons are all over the place. Can you put them neatly in the middle?<small>(drag and drop them)</small></div>
-  <div id="win" hidden>You placed all my buttons back!</div>
-  <div id="wood"></div>
+  <div id="win" hidden>You placed all my buttons back!<small>Now, do NOT click the table those buttons are on!</small></div>
+  <div id="lost" hidden>You lost all my buttons again!</div>
+  <div id="wood">
+    <div class="half l"></div>
+    <div class="half r"></div>
+    <svg id="cracks" viewBox="0 0 100 100" preserveAspectRatio="none"></svg>
+  </div>
   <div id="stack"></div>
 </div>
 
 <script>
 {
+  const $=id=>document.getElementById(id);
   const nums=[...document.querySelectorAll('.num')];
-  const msg=document.getElementById('msg');
-  const lvl=document.getElementById('lvl');
+  const msg=$('msg'),lvl1=$('lvl1'),lvl2=$('lvl2'),intro=$('intro');
+  const level=$('level'),stack=$('stack'),wood=$('wood'),cracks=$('cracks');
+  const topText=$('top'),win=$('win'),lost=$('lost');
+  const halves=[...document.querySelectorAll('.half')];
+  const rand=(a,b)=>a+Math.random()*(b-a);
+  let slots=[],next=1,hits=0,done=false;
+
   for(const b of nums){
     b.addEventListener('click',()=>{
       b.classList.add('on');
       if(nums.every(x=>x.classList.contains('on'))){
         msg.textContent='You are pushing my buttons.';
-        lvl.hidden=false;
+        lvl1.hidden=false;
       }
     });
   }
 
-  const level=document.getElementById('level');
-  const stack=document.getElementById('stack');
-  const win=document.getElementById('win');
-  const slots=[];
-  for(let r=6;r>=1;r--){
-    const row=document.createElement('div');
-    row.className='row';
-    for(let i=0;i<r;i++){const s=document.createElement('div');s.className='slot';row.appendChild(s);slots.push(s);}
-    stack.prepend(row);
+  function buildStack(){
+    stack.innerHTML='';
+    stack.classList.remove('fall');
+    slots=[];
+    for(let r=1;r<=6;r++){
+      const row=document.createElement('div');
+      row.className='row';
+      for(let i=0;i<r;i++){const s=document.createElement('div');s.className='slot';row.appendChild(s);slots.push(s);}
+      stack.appendChild(row);
+    }
   }
 
-  let next=1;
-  const rand=(a,b)=>a+Math.random()*(b-a);
+  function crackPath(){
+    let x=rand(5,95),y=rand(0,1)<0.5?0:rand(10,80),d='M'+x.toFixed(1)+' '+y.toFixed(1);
+    const steps=4+Math.floor(rand(0,3));
+    const dx=rand(-14,14);
+    for(let i=0;i<steps;i++){
+      x=Math.min(100,Math.max(0,x+dx+rand(-8,8)));
+      y=Math.min(100,y+rand(8,22));
+      d+=' L'+x.toFixed(1)+' '+y.toFixed(1);
+    }
+    return d;
+  }
+
   function scatter(){
-    const W=innerWidth,H=innerHeight;
-    const spots=[];
+    level.querySelectorAll(':scope > .mini').forEach(m=>m.remove());
+    const W=innerWidth,H=innerHeight,spots=[];
     for(let i=0;i<21;i++){
       const m=document.createElement('button');
       m.className='mini';
@@ -140,19 +179,60 @@ button:focus-visible{outline:3px solid #2a6f97;outline-offset:2px}
         m.style.left=m.style.top='';
         m.disabled=true;
         next++;
-        if(slots.every(s=>s.classList.contains('full')))win.hidden=false;
+        if(slots.every(s=>s.classList.contains('full'))){
+          win.hidden=false;
+          done=true;
+          wood.classList.add('live');
+        }
       }
     };
     m.addEventListener('pointerup',end);
     m.addEventListener('pointercancel',end);
   }
 
-  lvl.addEventListener('click',()=>{
-    document.getElementById('intro').hidden=true;
+  wood.addEventListener('click',()=>{
+    if(!done||hits>=10)return;
+    hits++;
+    wood.classList.remove('shake');void wood.offsetWidth;wood.classList.add('shake');
+    const p=document.createElementNS('http://www.w3.org/2000/svg','path');
+    p.setAttribute('d',crackPath());
+    cracks.appendChild(p);
+    if(hits===10)collapse();
+  });
+
+  function collapse(){
+    wood.classList.remove('live');
+    topText.hidden=true;win.hidden=true;
+    cracks.innerHTML='';
+    halves.forEach(h=>h.classList.add('fall'));
+    stack.classList.add('fall');
+    setTimeout(()=>{lost.hidden=false;},1300);
+    setTimeout(goHome,4300);
+  }
+
+  function goHome(){
+    level.hidden=true;
+    intro.hidden=false;
+    nums.forEach(b=>b.hidden=false);
+    msg.textContent='You are pushing my buttons.';
+    lvl1.hidden=false;
+    lvl2.hidden=false;
+  }
+
+  function startLevel1(){
+    intro.hidden=true;
     nums.forEach(b=>b.hidden=true);
+    next=1;hits=0;done=false;
+    topText.hidden=false;win.hidden=true;lost.hidden=true;
+    cracks.innerHTML='';
+    wood.classList.remove('live','shake');
+    for(const el of [...halves,stack]){el.style.transition='none';el.classList.remove('fall');void el.offsetWidth;el.style.transition='';}
+    buildStack();
     level.hidden=false;
     scatter();
-  });
+  }
+
+  lvl1.addEventListener('click',startLevel1);
 }
 </script>
 </body>
