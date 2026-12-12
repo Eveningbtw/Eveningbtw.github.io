@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Test</title>
-<meta name="claude:search" content="A small playful puzzle web page on a light sky blue background in a bubbly cartoon font. A greeting with a signature sits in the middle and five numbered white buttons are scattered around; pressing them all unlocks Level 1. In Level 1, fifteen small buttons are scattered and must be dragged and dropped into a pyramid of outlined slots on a wooden platform.">
+<meta name="claude:search" content="A small playful puzzle web page on a light sky blue background in a bubbly cartoon font. A greeting with a signature sits in the middle and five numbered white buttons are scattered around; pressing them all unlocks Level 1. In Level 1, twenty-one small numbered buttons are scattered and must be dragged in number order into a pyramid of outlined slots on a wooden platform.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chewy&display=swap">
@@ -21,12 +21,13 @@ button:focus-visible{outline:3px solid #2a6f97;outline-offset:2px}
 #top{position:absolute;top:16px;left:16px;right:16px;font-size:clamp(18px,2.4vw,26px);line-height:1.2}
 #top small{display:block;font-size:0.75em;margin-top:6px}
 #win{position:absolute;top:24%;left:16px;right:16px;font-size:clamp(28px,4vw,48px)}
-#wood{position:absolute;left:50%;top:70%;transform:translateX(-50%);width:min(440px,70vw);height:20vh;background:#e9d896;border:1px solid #000;box-sizing:border-box}
+#wood{position:absolute;left:50%;top:70%;transform:translateX(-50%);width:324px;height:10vh;background:#e9d896;border:1px solid #000;box-sizing:border-box}
 #stack{position:absolute;left:50%;bottom:30%;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:6px}
 .row{display:flex;gap:6px}
 .slot{width:40px;height:32px;border:3px solid #000;box-sizing:border-box}
 .slot.full{border:0}
-.mini{position:absolute;width:40px;height:32px;border:1px solid #000;background:#fff;padding:0;touch-action:none;cursor:grab;box-sizing:border-box}
+.mini{position:absolute;width:40px;height:32px;border:1px solid #000;background:#fff;color:#2a6f97;font-size:16px;padding:0;touch-action:none;cursor:grab;box-sizing:border-box;transition:background .2s}
+.mini.bad{background:#e8584a;color:#fff}
 .mini.drag{cursor:grabbing;z-index:5}
 .slot .mini{position:static;display:block;cursor:default;width:100%;height:100%}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
@@ -70,23 +71,30 @@ button:focus-visible{outline:3px solid #2a6f97;outline-offset:2px}
   const stack=document.getElementById('stack');
   const win=document.getElementById('win');
   const slots=[];
-  for(let r=5;r>=1;r--){
+  for(let r=6;r>=1;r--){
     const row=document.createElement('div');
     row.className='row';
     for(let i=0;i<r;i++){const s=document.createElement('div');s.className='slot';row.appendChild(s);slots.push(s);}
     stack.prepend(row);
   }
 
+  let next=1;
   const rand=(a,b)=>a+Math.random()*(b-a);
   function scatter(){
     const W=innerWidth,H=innerHeight;
-    for(let i=0;i<15;i++){
+    const spots=[];
+    for(let i=0;i<21;i++){
       const m=document.createElement('button');
       m.className='mini';
-      m.setAttribute('aria-label','Button '+(i+1));
+      m.textContent=i+1;
+      m.dataset.n=i+1;
       const left=i%2===0;
-      const x=left?rand(8,W*0.28-48):rand(W*0.72,W-48);
-      const y=rand(H*0.18,H-48);
+      let x,y,tries=0;
+      do{
+        x=left?rand(8,W*0.28-48):rand(W*0.72,W-48);
+        y=rand(H*0.18,H-48);
+      }while(spots.some(p=>Math.abs(p[0]-x)<50&&Math.abs(p[1]-y)<42)&&++tries<40);
+      spots.push([x,y]);
       m.style.left=x+'px';m.style.top=y+'px';
       level.appendChild(m);
       drag(m);
@@ -97,6 +105,12 @@ button:focus-visible{outline:3px solid #2a6f97;outline-offset:2px}
     let dx=0,dy=0;
     m.addEventListener('pointerdown',e=>{
       if(m.parentElement.classList.contains('slot'))return;
+      if(+m.dataset.n!==next){
+        m.classList.add('bad');
+        clearTimeout(m._t);
+        m._t=setTimeout(()=>m.classList.remove('bad'),1000);
+        return;
+      }
       const r=m.getBoundingClientRect();
       dx=e.clientX-r.left;dy=e.clientY-r.top;
       m.setPointerCapture(e.pointerId);
@@ -125,6 +139,7 @@ button:focus-visible{outline:3px solid #2a6f97;outline-offset:2px}
         best.appendChild(m);
         m.style.left=m.style.top='';
         m.disabled=true;
+        next++;
         if(slots.every(s=>s.classList.contains('full')))win.hidden=false;
       }
     };
