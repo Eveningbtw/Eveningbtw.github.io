@@ -4,14 +4,35 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Test</title>
-<meta name="claude:search" content="A minimal greeting web page. It shows a light sky blue screen with a short greeting centred in white text and a small signature underneath. A simple placeholder or hello-world style page.">
+<meta name="claude:search" content="A small playful greeting web page on a light sky blue background. A white greeting sits in the middle with a signature underneath, and five numbered white buttons are scattered around the screen. Clicking all five changes the greeting to a new message.">
 <style>
-html,body{margin:0;height:100%;background:#87cefa;color:#fff}
+html,body{margin:0;height:100%;background:#87cefa;color:#fff;overflow:hidden}
 body{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;font:600 48px/1 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
 .sig{font-size:0.3em;margin-top:0.5em}
+button{position:absolute;width:clamp(48px,5vw,100px);height:clamp(44px,8vh,70px);border:0;background:#fff;color:#2a6f97;font:600 20px system-ui,sans-serif;cursor:pointer;transition:background .2s}
+button.on{background:#d6eefc}
+button:focus-visible{outline:3px solid #2a6f97;outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
 <body>
-<div>Hi, Maezy<div class="sig">-Ash</div></div>
+<div><div id="msg">Hi, Maezy</div><div class="sig">-Ash</div></div>
+<button style="left:10%;top:16%">1</button>
+<button style="left:80%;top:28%">2</button>
+<button style="left:4.7%;top:63.5%">3</button>
+<button style="left:27.8%;top:84%">4</button>
+<button style="left:min(90%,calc(100% - 60px));top:74%">5</button>
+<script>
+{
+  const btns=[...document.querySelectorAll('button')];
+  const msg=document.getElementById('msg');
+  for(const b of btns){
+    b.addEventListener('click',()=>{
+      b.classList.add('on');
+      if(btns.every(x=>x.classList.contains('on'))) msg.textContent='You are clicking my buttons.';
+    });
+  }
+}
+</script>
 </body>
 </html>
