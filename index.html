@@ -32,7 +32,7 @@ button:focus-visible{outline:3px solid #2a6f97;outline-offset:2px}
   for(const b of btns){
     b.addEventListener('click',()=>{
       b.classList.add('on');
-      if(btns.every(x=>x.classList.contains('on'))) msg.textContent='You are pressing my buttons.';
+      if(btns.every(x=>x.classList.contains('on'))) msg.textContent='You are pushing my buttons.';
     });
   }
 }
