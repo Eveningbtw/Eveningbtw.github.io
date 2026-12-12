@@ -9,7 +9,7 @@
 html,body{margin:0;height:100%;background:#87cefa;color:#fff;overflow:hidden}
 body{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;font:600 48px/1 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
 .sig{font-size:0.3em;margin-top:0.5em}
-button{position:absolute;width:clamp(48px,5vw,100px);height:clamp(44px,8vh,70px);border:0;background:#fff;color:#2a6f97;font:600 20px system-ui,sans-serif;cursor:pointer;transition:background .2s}
+button{position:absolute;width:80px;height:64px;border:0;background:#fff;color:#2a6f97;font:600 24px system-ui,sans-serif;cursor:pointer;transition:background .2s}
 button.on{background:#d6eefc}
 button:focus-visible{outline:3px solid #2a6f97;outline-offset:2px}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
@@ -21,7 +21,7 @@ button:focus-visible{outline:3px solid #2a6f97;outline-offset:2px}
 <button style="left:80%;top:28%">2</button>
 <button style="left:4.7%;top:63.5%">3</button>
 <button style="left:27.8%;top:84%">4</button>
-<button style="left:min(90%,calc(100% - 60px));top:74%">5</button>
+<button style="left:min(90%,calc(100% - 90px));top:74%">5</button>
 <script>
 {
   const btns=[...document.querySelectorAll('button')];
