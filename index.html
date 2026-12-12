@@ -56,6 +56,7 @@ button:focus-visible{outline:3px solid #2a6f97;outline-offset:2px}
 #torch{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:none;border:0;padding:12px;z-index:2;color:#fff}
 #torch svg{display:block;width:96px;height:96px}
 #torch small{display:block;font-size:16px;margin-top:6px}
+#dot{position:absolute;left:0;top:0;width:8px;height:8px;margin:-4px 0 0 -4px;border-radius:50%;background:#fff;pointer-events:none;z-index:3}
 #found{position:absolute;top:42%;left:16px;right:16px;font-size:clamp(28px,4vw,48px);z-index:2}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
@@ -94,6 +95,7 @@ button:focus-visible{outline:3px solid #2a6f97;outline-offset:2px}
     <svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><path d="M14 42l12-12 8 8-12 12z" fill="currentColor"/><path d="M26 30l10-10 8 8-10 10"/><path d="M36 20l4-10 14 14-10 4"/><path d="M50 8l4-4M56 14l5-2M44 4l2-3"/></svg>
     <small>Press me</small>
   </button>
+  <div id="dot" hidden></div>
   <div id="found" hidden>You found all my buttons again!</div>
 </div>
 
@@ -256,7 +258,7 @@ button:focus-visible{outline:3px solid #2a6f97;outline-offset:2px}
   }
 
   lvl1.addEventListener('click',startLevel1);
-  const level2=$('level2'),scene=$('scene'),torch=$('torch'),count=$('count'),found=$('found'),top2=$('top2');
+  const dot=$('dot'),level2=$('level2'),scene=$('scene'),torch=$('torch'),count=$('count'),found=$('found'),top2=$('top2');
   const R=90;
   let lit=false,got=0;
   function startLevel2(){
@@ -264,6 +266,7 @@ button:focus-visible{outline:3px solid #2a6f97;outline-offset:2px}
     nums.forEach(b=>b.hidden=true);
     level2.hidden=false;
     lit=false;got=0;
+    dot.hidden=true;
     scene.className='';
     scene.style.setProperty('--r','0px');
     scene.innerHTML='';
@@ -284,11 +287,18 @@ button:focus-visible{outline:3px solid #2a6f97;outline-offset:2px}
         const r=m.getBoundingClientRect();
         if(Math.hypot(r.left+r.width/2-e.clientX,r.top+r.height/2-e.clientY)>R)return;
         if(Math.hypot(e.clientX-px,e.clientY-py)>R*0.8)return;
+        if(+m.textContent!==got+1){
+          m.classList.add('bad');
+          clearTimeout(m._t);
+          m._t=setTimeout(()=>m.classList.remove('bad'),1000);
+          return;
+        }
         m.classList.add('got');
         got++;
         count.textContent='Found '+got+' of 15';
         if(got===15){
           scene.classList.add('won');
+          dot.hidden=true;
           requestAnimationFrame(()=>scene.style.setProperty('--r','150vmax'));
           top2.hidden=true;
           setTimeout(()=>{found.hidden=false;},700);
@@ -302,6 +312,7 @@ button:focus-visible{outline:3px solid #2a6f97;outline-offset:2px}
     px=e.clientX;py=e.clientY;
     scene.style.setProperty('--x',px+'px');
     scene.style.setProperty('--y',py+'px');
+    dot.style.transform='translate('+px+'px,'+py+'px)';
   }
   level2.addEventListener('pointermove',aim);
   level2.addEventListener('pointerdown',aim);
@@ -309,6 +320,7 @@ button:focus-visible{outline:3px solid #2a6f97;outline-offset:2px}
     aim(e);
     lit=true;
     torch.hidden=true;
+    dot.hidden=false;
     scene.classList.add('lit');
     scene.style.setProperty('--r',R+'px');
     count.textContent='Found 0 of 15';
