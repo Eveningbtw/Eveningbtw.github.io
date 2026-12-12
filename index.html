@@ -49,7 +49,7 @@ button:focus-visible{outline:3px solid #2a6f97;outline-offset:2px}
 #scene{position:absolute;inset:0;background:#87cefa;--x:50%;--y:50%;--r:0px;-webkit-mask-image:radial-gradient(circle var(--r) at var(--x) var(--y),#000 75%,transparent 100%);mask-image:radial-gradient(circle var(--r) at var(--x) var(--y),#000 75%,transparent 100%)}
 #scene.lit{cursor:none}
 #scene.won{transition:--r 1.4s ease-in;cursor:default}
-#scene .mini{cursor:inherit}
+#scene .mini{cursor:inherit;width:55px;height:44px;font-size:22px}
 #scene .mini.got{visibility:hidden}
 #top2{position:absolute;top:16px;left:16px;right:16px;font-size:clamp(18px,2.4vw,26px);line-height:1.2;z-index:2;pointer-events:none}
 #top2 small{display:block;font-size:0.7em;margin-top:6px}
@@ -259,7 +259,7 @@ button:focus-visible{outline:3px solid #2a6f97;outline-offset:2px}
 
   lvl1.addEventListener('click',startLevel1);
   const dot=$('dot'),level2=$('level2'),scene=$('scene'),torch=$('torch'),count=$('count'),found=$('found'),top2=$('top2');
-  const R=90;
+  const R=108;
   let lit=false,got=0;
   function startLevel2(){
     intro.hidden=true;
@@ -272,14 +272,14 @@ button:focus-visible{outline:3px solid #2a6f97;outline-offset:2px}
     scene.innerHTML='';
     torch.hidden=false;top2.hidden=false;found.hidden=true;
     count.textContent='';
-    const W=innerWidth,H=innerHeight,spots=[[W/2-21,H/2-17]];
+    const W=innerWidth,H=innerHeight,spots=[[W/2-28,H/2-22]];
     for(let i=0;i<15;i++){
       const m=document.createElement('button');
       m.className='mini';
       m.textContent=i+1;
       let x,y,tries=0;
-      do{x=rand(8,W-50);y=rand(H*0.16,H-42);}
-      while(spots.some(p=>Math.abs(p[0]-x)<70&&Math.abs(p[1]-y)<60)&&++tries<60);
+      do{x=rand(8,W-63);y=rand(H*0.16,H-52);}
+      while(spots.some(p=>Math.abs(p[0]-x)<80&&Math.abs(p[1]-y)<68)&&++tries<60);
       spots.push([x,y]);
       m.style.left=x+'px';m.style.top=y+'px';
       m.addEventListener('click',e=>{
@@ -302,6 +302,7 @@ button:focus-visible{outline:3px solid #2a6f97;outline-offset:2px}
           requestAnimationFrame(()=>scene.style.setProperty('--r','150vmax'));
           top2.hidden=true;
           setTimeout(()=>{found.hidden=false;},700);
+          setTimeout(()=>{level2.hidden=true;goHome();},3700);
         }
       });
       scene.appendChild(m);
