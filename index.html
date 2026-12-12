@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Test</title>
-<meta name="claude:search" content="A small playful puzzle web page on a light sky blue background in a bubbly cartoon font. A greeting with a signature sits in the middle and five numbered white buttons are scattered around; pressing them all unlocks Level 1. In Level 1, fifteen small numbered buttons must be dragged in number order into a pyramid on a wooden table, and clicking the table afterwards cracks it until it breaks and everything falls, unlocking Level 2. In Level 2 the screen is dark and a flashlight circle that follows the cursor reveals hidden buttons to find.">
+<meta name="claude:search" content="A small playful puzzle web page on a light sky blue background in a bubbly cartoon font. A greeting with a signature sits in the middle and five numbered white buttons are scattered around; pressing them all unlocks Level 1. In Level 1, fifteen small numbered buttons must be dragged in number order into a pyramid on a wooden table, and clicking the table afterwards cracks it until it breaks and everything falls, unlocking Level 2. A small secret button in the corner briefly shows a picture of a dog with fairy wings. In Level 2 the screen is dark and a flashlight circle that follows the cursor reveals hidden buttons to find.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chewy&display=swap">
@@ -58,10 +58,15 @@ button:focus-visible{outline:3px solid #2a6f97;outline-offset:2px}
 #torch small{display:block;font-size:16px;margin-top:6px}
 #dot{position:absolute;left:0;top:0;width:8px;height:8px;margin:-4px 0 0 -4px;border-radius:50%;background:#fff;pointer-events:none;z-index:3}
 #found{position:absolute;top:42%;left:16px;right:16px;font-size:clamp(28px,4vw,48px);z-index:2}
+#secret{position:absolute;top:10px;left:10px;background:none;border:0;padding:8px;color:#fff;font-size:14px;opacity:0.6;z-index:4}
+#secret:hover{opacity:1}
+#pic{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(624px,90vw);height:auto;z-index:6;border:1px solid #000;pointer-events:none}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 </head>
 <body>
+<button id="secret">(secret button)</button>
+<img id="pic" src="secret_dog.png" alt="A dog with fairy wings on a pastel background" hidden>
 <div id="intro">
   <div id="msg">Hi, Maezy</div>
   <div class="sig">-Ash</div>
@@ -239,6 +244,7 @@ button:focus-visible{outline:3px solid #2a6f97;outline-offset:2px}
     level.hidden=true;
     intro.hidden=false;
     nums.forEach(b=>b.hidden=false);
+    secret.hidden=false;
     msg.textContent='You are pushing my buttons.';
     lvl1.hidden=false;
     lvl2.hidden=false;
@@ -247,6 +253,7 @@ button:focus-visible{outline:3px solid #2a6f97;outline-offset:2px}
   function startLevel1(){
     intro.hidden=true;
     nums.forEach(b=>b.hidden=true);
+    secret.hidden=true;pic.hidden=true;
     next=1;hits=0;done=false;
     topText.hidden=false;win.hidden=true;lost.hidden=true;
     cracks.innerHTML='';
@@ -257,6 +264,14 @@ button:focus-visible{outline:3px solid #2a6f97;outline-offset:2px}
     scatter();
   }
 
+
+  const secret=$('secret'),pic=$('pic');
+  let picT;
+  secret.addEventListener('click',()=>{
+    pic.hidden=false;
+    clearTimeout(picT);
+    picT=setTimeout(()=>{pic.hidden=true;},5000);
+  });
   lvl1.addEventListener('click',startLevel1);
   const dot=$('dot'),level2=$('level2'),scene=$('scene'),torch=$('torch'),count=$('count'),found=$('found'),top2=$('top2');
   const R=108;
@@ -264,6 +279,7 @@ button:focus-visible{outline:3px solid #2a6f97;outline-offset:2px}
   function startLevel2(){
     intro.hidden=true;
     nums.forEach(b=>b.hidden=true);
+    secret.hidden=true;pic.hidden=true;
     level2.hidden=false;
     lit=false;got=0;
     dot.hidden=true;
